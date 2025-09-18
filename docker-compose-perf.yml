@@ -1,0 +1,98 @@
+version: "3.8"
+
+services:
+  # 단일 DB
+  pg-single:
+    image: postgres:16
+    container_name: pg-single
+    environment:
+      - POSTGRES_USER=app
+      - POSTGRES_PASSWORD=app123
+      - POSTGRES_DB=benchdb
+    ports:
+      - "5440:5432"
+    networks:
+      - perfnet
+    volumes:
+      - pg-single-data:/var/lib/postgresql/data
+
+  # 클러스터 Primary
+  pg-primary:
+    container_name: pg-primary
+    image: bitnami/postgresql-repmgr:16
+    environment:
+      - POSTGRESQL_POSTGRES_PASSWORD=postgres
+      - POSTGRESQL_USERNAME=app
+      - POSTGRESQL_PASSWORD=app123
+      - POSTGRESQL_DATABASE=benchdb
+      - REPMGR_PASSWORD=repmgr
+      - REPMGR_PRIMARY_ROLE=primary
+      - REPMGR_NODE_ID=1
+      - REPMGR_NODE_NAME=pg-primary-1
+      - REPMGR_NODE_NETWORK_NAME=pg-primary
+      - REPMGR_PRIMARY_HOST=pg-primary
+      - REPMGR_PORT_NUMBER=5432
+      - REPMGR_PARTNER_NODES=pg-primary,pg-replica1,pg-replica2
+      - POSTGRESQL_MAX_CONNECTIONS=150
+    ports:
+      - "5433:5432"
+    networks:
+      - perfnet
+
+  # 클러스터 Replica 1
+  pg-replica1:
+    image: bitnami/postgresql-repmgr:16
+    container_name: pg-replica1
+    environment:
+      - POSTGRESQL_POSTGRES_PASSWORD=postgres
+      - POSTGRESQL_USERNAME=app
+      - POSTGRESQL_PASSWORD=app123
+      - POSTGRESQL_DATABASE=benchdb
+      - REPMGR_PASSWORD=repmgr
+      - REPMGR_PRIMARY_HOST=pg-primary
+      - REPMGR_NODE_ID=2
+      - REPMGR_NODE_NAME=pg-replica-1
+      - REPMGR_NODE_NETWORK_NAME=pg-replica1
+      - REPMGR_PORT_NUMBER=5432
+      - REPMGR_PARTNER_NODES=pg-primary,pg-replica1,pg-replica2
+      - POSTGRESQL_MAX_CONNECTIONS=150
+    ports:
+      - "5434:5432"
+    networks:
+      - perfnet
+
+  # 클러스터 Replica 2
+  pg-replica2:
+    image: bitnami/postgresql-repmgr:16
+    container_name: pg-replica2
+    environment:
+      - POSTGRESQL_POSTGRES_PASSWORD=postgres
+      - POSTGRESQL_USERNAME=app
+      - POSTGRESQL_PASSWORD=app123
+      - POSTGRESQL_DATABASE=benchdb
+      - REPMGR_PASSWORD=repmgr
+      - REPMGR_PRIMARY_HOST=pg-primary
+      - REPMGR_NODE_ID=3
+      - REPMGR_NODE_NAME=pg-replica-2
+      - REPMGR_NODE_NETWORK_NAME=pg-replica2
+      - REPMGR_PORT_NUMBER=5432
+      - REPMGR_PARTNER_NODES=pg-primary,pg-replica1,pg-replica2
+      - POSTGRESQL_MAX_CONNECTIONS=150
+    ports:
+      - "5435:5432"
+    networks:
+      - perfnet
+
+  # 부하 테스트 클라이언트
+  pgbench:
+    image: postgres:16
+    container_name: pgbench
+    entrypoint: ["tail", "-f", "/dev/null"]
+    networks:
+      - perfnet
+
+volumes:
+  pg-single-data:
+
+networks:
+  perfnet:

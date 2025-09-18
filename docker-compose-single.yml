@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  pg-single:
+    image: postgres:16
+    container_name: pg-single
+    environment:
+      - POSTGRES_USER=app
+      - POSTGRES_PASSWORD=app123
+      - POSTGRES_DB=benchdb
+    ports:
+      - "5440:5432"
+    volumes:
+      - pg-single-data:/var/lib/postgresql/data
+
+volumes:
+  pg-single-data:

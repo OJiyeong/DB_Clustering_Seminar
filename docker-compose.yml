@@ -1,0 +1,67 @@
+services:
+  pg-primary:
+    image: bitnami/postgresql-repmgr:16
+    container_name: pg-primary
+    environment:
+      - POSTGRESQL_POSTGRES_PASSWORD=postgres
+      - POSTGRESQL_USERNAME=app
+      - POSTGRESQL_PASSWORD=app123
+      - POSTGRESQL_DATABASE=benchdb
+      - REPMGR_PASSWORD=repmgr
+      - REPMGR_PRIMARY_ROLE=primary
+      - REPMGR_NODE_ID=1
+      - REPMGR_NODE_NAME=pg-primary-1
+      - REPMGR_NODE_NETWORK_NAME=pg-primary
+      - REPMGR_PRIMARY_HOST=pg-primary
+      - REPMGR_PORT_NUMBER=5432
+      - REPMGR_PARTNER_NODES=pg-primary,pg-replica1,pg-replica2
+      - REPMGR_LOG_LEVEL=NOTICE
+    ports:
+      - "5433:5432"
+    networks:
+      - repmgrnet
+
+  pg-replica1:
+    image: bitnami/postgresql-repmgr:16
+    container_name: pg-replica1
+    environment:
+      - POSTGRESQL_POSTGRES_PASSWORD=postgres
+      - POSTGRESQL_USERNAME=app
+      - POSTGRESQL_PASSWORD=app123
+      - POSTGRESQL_DATABASE=benchdb
+      - REPMGR_PASSWORD=repmgr
+      - REPMGR_PRIMARY_HOST=pg-primary
+      - REPMGR_NODE_ID=2
+      - REPMGR_NODE_NAME=pg-replica-1
+      - REPMGR_NODE_NETWORK_NAME=pg-replica1
+      - REPMGR_PORT_NUMBER=5432
+      - REPMGR_PARTNER_NODES=pg-primary,pg-replica1,pg-replica2
+      - REPMGR_LOG_LEVEL=NOTICE
+    ports:
+      - "5434:5432"
+    networks:
+      - repmgrnet
+
+  pg-replica2:
+    image: bitnami/postgresql-repmgr:16
+    container_name: pg-replica2
+    environment:
+      - POSTGRESQL_POSTGRES_PASSWORD=postgres
+      - POSTGRESQL_USERNAME=app
+      - POSTGRESQL_PASSWORD=app123
+      - POSTGRESQL_DATABASE=benchdb
+      - REPMGR_PASSWORD=repmgr
+      - REPMGR_PRIMARY_HOST=pg-primary
+      - REPMGR_NODE_ID=3
+      - REPMGR_NODE_NAME=pg-replica-2
+      - REPMGR_NODE_NETWORK_NAME=pg-replica2
+      - REPMGR_PORT_NUMBER=5432
+      - REPMGR_PARTNER_NODES=pg-primary,pg-replica1,pg-replica2
+      - REPMGR_LOG_LEVEL=NOTICE
+    ports:
+      - "5435:5432"
+    networks:
+      - repmgrnet
+
+networks:
+  repmgrnet:
